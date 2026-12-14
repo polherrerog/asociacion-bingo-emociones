@@ -28,8 +28,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $email = strtolower(trim((string) ($_POST['email'] ?? '')));
         $password = (string) ($_POST['password'] ?? '');
 
-        if (strlen($nombre) < 2 || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 6) {
-            $error = 'Datos de registro inválidos (nombre >= 2, email válido, clave >= 6).';
+        if (strlen($nombre) < 2 || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 4) {
+            $error = 'Datos de registro inválidos (nombre >= 2, email válido, clave >= 4).';
         } else {
             $st = $pdo->prepare('SELECT id FROM usuarios WHERE email = ?');
             $st->execute([$email]);

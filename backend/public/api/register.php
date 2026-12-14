@@ -16,8 +16,8 @@ if ($nombre === '' || strlen($nombre) < 2) {
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     responder_error('VALIDACION', 'El correo electrónico no es válido.', 422);
 }
-if (strlen($password) < 6) {
-    responder_error('VALIDACION', 'La contraseña debe tener al menos 6 caracteres.', 422);
+if (strlen($password) < 4) {
+    responder_error('VALIDACION', 'La contraseña debe tener al menos 4 caracteres.', 422);
 }
 
 $pdo = conectar_bd();

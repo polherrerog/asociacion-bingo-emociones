@@ -5,6 +5,7 @@
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/juego.php';
+require_once __DIR__ . '/catalogo.php';
 
 function obtener_partida_completa(PDO $pdo, int $partida_id, int $usuario_id): ?array
 {
@@ -24,7 +25,7 @@ function obtener_partida_completa(PDO $pdo, int $partida_id, int $usuario_id): ?
     $ronda = (int) $partida['ronda'];
     $ids_sorteados = array_slice($sorteo, 0, $ronda);
 
-    // Buscamos la canción actual del sorteo para poder reproducirla
+    // Buscamos la canción actual del sorteo para poder reproducirla (esté o no en el cartón)
     $cancion_actual = null;
     if ($ronda > 0 && isset($sorteo[$ronda - 1])) {
         $id_actual = (string) $sorteo[$ronda - 1];
@@ -37,8 +38,31 @@ function obtener_partida_completa(PDO $pdo, int $partida_id, int $usuario_id): ?
                     'audio_path' => $c['audio_path'],
                     'theme_slug' => $c['theme_slug'],
                     'emotion_slug' => $c['emotion_slug'],
+                    'en_carton' => true,
                 ];
                 break;
+            }
+        }
+
+        // Si es una de las canciones extra del sorteo que no está en el cartón, la buscamos en el catálogo
+        if ($cancion_actual === null) {
+            try {
+                foreach (obtener_canciones_supabase() as $c) {
+                    if ((string) $c['id'] === $id_actual) {
+                        $cancion_actual = [
+                            'id' => (string) $c['id'],
+                            'title' => $c['title'],
+                            'artist' => $c['artist'],
+                            'audio_path' => $c['audio_path'],
+                            'theme_slug' => $c['theme_slug'],
+                            'emotion_slug' => $c['emotion_slug'],
+                            'en_carton' => false,
+                        ];
+                        break;
+                    }
+                }
+            } catch (Throwable $e) {
+                // Si falla Supabase al consultar el detalle extra, no rompemos la lectura de la partida
             }
         }
     }

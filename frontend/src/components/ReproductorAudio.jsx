@@ -1,8 +1,16 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function ReproductorAudio({ cancion }) {
   const audioRef = useRef(null);
   const [reproduciendo, setReproduciendo] = useState(false);
+
+  useEffect(() => {
+    setReproduciendo(false);
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.load();
+    }
+  }, [cancion?.id]);
 
   if (!cancion) {
     return <p>Pulsa &quot;Avanzar sorteo&quot; para escuchar la primera canción.</p>;

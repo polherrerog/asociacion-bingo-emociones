@@ -28,7 +28,6 @@ function obtener_canciones_supabase(): array
     $respuesta = curl_exec($ch);
     $codigo_http = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $error_curl = curl_error($ch);
-    curl_close($ch);
 
     if ($respuesta === false || $error_curl !== '') {
         throw new RuntimeException('No se pudo conectar con el catálogo de canciones.');
